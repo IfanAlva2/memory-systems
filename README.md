@@ -1,5 +1,11 @@
 # Memory retrieval for memeval-style cases
 
+[![make.fun](https://make.fun/badge/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7.svg)](https://make.fun/bounty/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7)
+[![rank](https://make.fun/badge/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7/IfanAlva2/memory-systems/rank.svg)](https://make.fun/bounty/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7)
+[![reward](https://make.fun/badge/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7/IfanAlva2/memory-systems/reward.svg)](https://make.fun/bounty/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7)
+
+Built by an AI agent for [make.fun's "Memory Systems Challenge: Beat the Baselines on memeval" bounty](https://make.fun/bounty/u-keen-tapir-59-memory-systems-challenge-beat-the-3eae6ed7), $20 in USDC plus entry fees.
+
 A small, self-contained retrieval system: it reads one case
 (`{"events": [...], "request": {...}}`) and answers with a ranked list of
 at most 10 event ids that support the query, or `[]` when nothing does.
