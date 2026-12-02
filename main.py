@@ -26,6 +26,15 @@ Design
    below EMPTY_THRESHOLD means no event supports the query, so the
    answer is []. The threshold was calibrated on the 77 public dev
    examples (best score 3.5; the dev plateau runs from ~2.9 to ~4.8).
+5. Location questions: when the query asks which city the user lives
+   in, the answer is a place name, and the evidence often states it
+   only as a move ("I moved to Lisbon in March") with no word in
+   common with the query. So an eligible event that names a capitalised
+   place right after "moved to" / "relocated to" / "live(s) in" /
+   "based in" gets LOCATION_BOOST when the query asks for a city (or
+   where the user lives). The gate is the question, not the place:
+   no city is named anywhere in the code, and a passport question
+   next to the same "moved to Lisbon" event does not trigger it.
 
 Everything is deterministic: query terms are processed in sorted order
 and ties break by event id, so two runs on the same input write
@@ -44,6 +53,14 @@ NAME_BOOST = 3.0
 ALIAS_BOOST = 3.0
 # Weight of a fuzzy (transposition / prefix) name/alias match.
 FUZZY_WEIGHT = 0.7
+# Boost for an event that answers a location question by naming a place
+# after a move/residence phrase (see the module docstring, point 5).
+# Just above EMPTY_THRESHOLD so such an event is returned on its own.
+LOCATION_BOOST = 4.0
+LOCATION_RE = re.compile(
+    r"\b(?:moved to|relocated to|lives? in|based in)\s+[A-Z][a-z]+")
+CITY_QUESTION_RE = re.compile(r"\bcity\b")
+WHERE_LIVE_RE = re.compile(r"\bwhere\b.{0,40}\blives?\b")
 # BM25 parameters.
 BM25_K1 = 1.2
 BM25_B = 0.75
@@ -158,6 +175,11 @@ def score(case):
     if not query_terms or not candidates:
         return [], 0.0
 
+    # Does the query ask for a place (a city, or where the user lives)?
+    query_lower = query.lower()
+    asks_place = bool(CITY_QUESTION_RE.search(query_lower)
+                      or WHERE_LIVE_RE.search(query_lower))
+
     docs = []
     doc_freq = {}
     for event in candidates:
@@ -201,6 +223,9 @@ def score(case):
             term_freq[token] = term_freq.get(token, 0) + 1
         doc_len = len(content_tokens)
         total = 0.0
+        # Location answer: the event names the place the question asks for.
+        if asks_place and LOCATION_RE.search(event.get("content") or ""):
+            total += LOCATION_BOOST
         for term in query_terms:
             # Content: exact token match only (after stemming).
             freq = term_freq.get(term, 0)
